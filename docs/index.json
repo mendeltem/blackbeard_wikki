@@ -940,7 +940,7 @@
 "a": "ai_demand_drivers",
 "y": "Axiom",
 "s": "getragen",
-"d": "2026-10-16",
+"d": "2026-11-25",
 "x": "",
 "id": "bandwidth-bottleneck",
 "src": "knowledge/ai_demand_drivers/axioms/bandwidth-bottleneck.md"
@@ -2462,6 +2462,17 @@
 "x": "3 Faelle = 28 % der Blutungen; Verteilung je Fall mitberichten, gepaart ueber Faelle, keine \"ersten N\"",
 "id": "count-cases-behind-pooled-numbers",
 "src": "knowledge/lesion_detection_method/rules/count-cases-behind-pooled-numbers.md"
+},
+{
+"t": "Every number of a paper has a check chain: code -> tables -> figures -> text",
+"p": "lesion_detection_method/rules/every-paper-number-has-a-check-chain.html",
+"a": "lesion_detection_method",
+"y": "Regel",
+"s": "vorschlag",
+"d": "2026-12-13",
+"x": "Code -> tables -> figures -> text; table checks read the .docx; checks against the current text, not typed copies; definition change: code first; planted-error test",
+"id": "every-paper-number-has-a-check-chain",
+"src": "knowledge/lesion_detection_method/rules/every-paper-number-has-a-check-chain.md"
 },
 {
 "t": "Erst den Rauschboden messen, dann Effekte deuten",
