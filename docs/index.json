@@ -165,6 +165,17 @@
 "src": "knowledge/agent_tooling/findings/disk-guard-verified-move-and-compact-literature-search.md"
 },
 {
+"t": "A GPU library that times its kernels at every start breaks repeatability, although all seeds and deterministic switches are set",
+"p": "agent_tooling/findings/gpu-library-autotuning-breaks-repeatability.html",
+"a": "agent_tooling",
+"y": "Befund",
+"s": "gemessen",
+"d": "2026-12-27",
+"x": "A photo-to-3D pipeline (ReconViaGen v0.2 on top of TRELLIS) gave three different models in ten equal runs (groups of 7, 2 and 1), with fixed seeds, `torch.use_deterministic_algorithms(True, warn_only=True)`, `CUBLAS_WORKSPACE_CONFIG=:4096:8",
+"id": "gpu-library-autotuning-breaks-repeatability",
+"src": "knowledge/agent_tooling/findings/gpu-library-autotuning-breaks-repeatability.md"
+},
+{
 "t": "\"This log holds no text\" is a claim to measure; a daily note with counts replaces a new shared log",
 "p": "agent_tooling/findings/log-without-text-is-a-claim-to-measure-daily-counts-instead-of-a-new-log.html",
 "a": "agent_tooling",
@@ -218,6 +229,17 @@
 "x": "1. Measured on 2026-10-17 from the Cle workstation: the general web-search endpoints are unusable, but **SEC EDGAR full-text search works** and returns company filings (10-K, 10-Q, 8-K, EX-99 presses) with the exact Archive URL of the docum",
 "id": "sec-edgar-fulltext-search-is-the-reachable-primary-source",
 "src": "knowledge/agent_tooling/findings/sec-edgar-fulltext-search-is-the-reachable-primary-source.md"
+},
+{
+"t": "Two new things from another place found a fault that eleven test things had hidden; a second look before the repair kept the good cases good",
+"p": "agent_tooling/findings/test-a-finished-tool-on-new-things-from-another-place.html",
+"a": "agent_tooling",
+"y": "Befund",
+"s": "gemessen",
+"d": "2026-12-27",
+"x": "A photo-to-3D pipeline had passed on eleven test things. Two things that nobody had looked at before were tried after the program had been called finished. One worked at once. The other, a toy lying on a bucket, was built together with the ",
+"id": "test-a-finished-tool-on-new-things-from-another-place",
+"src": "knowledge/agent_tooling/findings/test-a-finished-tool-on-new-things-from-another-place.md"
 },
 {
 "t": "An idle interactive agent session counted as \"agent active\" and held the GPU queue for 15 hours",

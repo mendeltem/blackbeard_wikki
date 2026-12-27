@@ -1,0 +1,78 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>A GPU library that times its kernels at every start breaks repeatability, although all seeds and deterministic switches are set</title>
+<style>
+:root{--bg:#f7f6f2;--fg:#1d1d1b;--muted:#6b6a64;--card:#ffffff;--line:#e2e0d8;--accent:#1f5f8b;--ok:#2e7d32;--warn:#b26a00;--bad:#b3261e;--info:#1f5f8b;--bar:#9fb7c9;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#e8e6e0;--muted:#9a9890;--card:#1e2126;--line:#30343a;--accent:#7fb3d8;--ok:#7bc67e;--warn:#e0a84b;--bad:#ef7b74;--info:#7fb3d8;--bar:#4c6a80}}
+:root[data-theme="dark"]{--bg:#15171a;--fg:#e8e6e0;--muted:#9a9890;--card:#1e2126;--line:#30343a;--accent:#7fb3d8;--ok:#7bc67e;--warn:#e0a84b;--bad:#ef7b74;--info:#7fb3d8;--bar:#4c6a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--font)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+nav.main{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:10px 0}
+nav.main a.brand{font-weight:700;color:var(--fg)}nav.main input{margin-left:auto;min-width:160px;flex:1 1 160px;max-width:360px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+#hits{position:absolute;right:16px;left:16px;max-width:1068px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:60vh;overflow:auto;display:none}
+#hits a{display:block;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--fg)}#hits a small{color:var(--muted);display:block}
+main{padding:20px 0 60px}h1{font-size:1.6rem;line-height:1.25;margin:.4em 0}h2{font-size:1.25rem;margin-top:1.6em;border-bottom:1px solid var(--line);padding-bottom:4px}h3{font-size:1.05rem}
+.crumbs{color:var(--muted);font-size:.9rem}.crumbs a{color:var(--muted)}
+.muted{color:var(--muted)}.small{font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tile b{font-size:1.5rem;display:block}.tile span{color:var(--muted);font-size:.85rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0}.card .kw{color:var(--muted);font-size:.82rem}.card .counts{font-size:.85rem;display:flex;flex-wrap:wrap;gap:6px 10px}
+.stripe{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}.stripe i{display:block}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--info)}
+.stripe .ok{background:var(--ok)}.stripe .warn{background:var(--warn)}.stripe .bad{background:var(--bad)}.stripe .info{background:var(--info)}
+.badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;border:1px solid currentColor;line-height:1.5;white-space:nowrap}
+.type{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:4px;background:var(--line);color:var(--fg);white-space:nowrap}
+details.entry{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0}
+details.entry>summary{cursor:pointer;padding:10px 14px;list-style:none;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+details.entry>summary::-webkit-details-marker{display:none}details.entry>summary::before{content:"▸";color:var(--muted);margin-right:2px}details.entry[open]>summary::before{content:"▾"}
+details.entry>summary .t{font-weight:600;flex:1 1 60%}details.entry>summary .i{flex-basis:100%;color:var(--muted);font-size:.9rem;font-weight:400}
+details.entry>.body{padding:0 14px 12px;border-top:1px solid var(--line)}
+.summary{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:4px 16px;margin:12px 0}
+table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto;font-size:.92rem}th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}th{background:var(--line)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font-size:.85rem}code{font-size:.9em}
+.meta{font-size:.9rem;color:var(--muted);display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:10px 0}
+.plot svg{width:100%;height:auto;fill:var(--bar)}.plot svg text{fill:var(--muted);font-size:11px}.plot{margin:12px 0}.plot figcaption{color:var(--muted);font-size:.85rem}
+ul.changes{list-style:none;padding:0}ul.changes li{padding:6px 0;border-bottom:1px solid var(--line)}ul.changes .d{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding:12px 0}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.3rem}}
+</style></head><body>
+<header class="top"><div class="wrap"><nav class="main"><a class="brand" href="../../index.html">blackbeard_wikki</a><a href="../../index.html">Start</a><a href="../../rules.html">Regeln</a><a href="../../todo.html">Offen</a><a href="../../log.html">Protokoll</a><a href="../../tools/index.html">Werkzeuge</a>
+<input id="q" type="search" placeholder="Suchen ( / )" data-root="../../" autocomplete="off"></nav></div><div id="hits"></div></header>
+<main><div class="wrap"><div class="crumbs"><a href="../../index.html">Start</a> › <a href="../index.html">agent_tooling</a> › <a href="../index.html#findings">Befund</a></div><h1>A GPU library that times its kernels at every start breaks repeatability, although all seeds and deterministic switches are set</h1><div class="meta"><span>Typ</span><span>Befund</span><span>Status</span><span><span class="badge ">gemessen</span></span><span>Stand</span><span>2026-12-27</span><span>Herkunft</span><span>own runs on an RTX A5000, 2026-12-26 and 2026-12-27, public test data</span><span>Zuletzt geändert</span><span> </span><span>Verwiesen von</span><span><a href="test-a-finished-tool-on-new-things-from-another-place.html">Two new things from another place found a fault that eleven test things had hidden; a second look before the repair kept the good cases good</a> <span class="muted small">(agent_tooling)</span></span><span>Quelle</span><span><a href="https://github.com/mendeltem/blackbeard_wikki/blob/main/knowledge/agent_tooling/findings/gpu-library-autotuning-breaks-repeatability.md">knowledge/agent_tooling/findings/gpu-library-autotuning-breaks-repeatability.md</a></span></div><h2>Aussage</h2>
+<p>A photo-to-3D pipeline (ReconViaGen v0.2 on top of TRELLIS) gave three different models in ten equal runs (groups of 7, 2 and 1), with fixed seeds, <code>torch.use_deterministic_algorithms(True, warn_only=True)</code>, <code>CUBLAS_WORKSPACE_CONFIG=:4096:8</code> and <code>SPCONV_ALGO=native</code>. The day before, three runs had been equal and "exactly equal" had been reported.</p>
+<p>The cause was spconv 2.3.6. At every program start its matrix tuner (<code>tune_and_cache</code> in <code>spconv/algo.py</code>) times 10 to 18 ways of multiplying (kernel types and tile sizes) and keeps the fastest one per case. The ways round differently, and which one wins depends on timing noise. <code>SPCONV_ALGO=native</code>, the switch recommended in the TRELLIS and ReconViaGen apps against the start benchmark, does not stop it: spconv itself never reads that variable, the calling code uses it to choose the convolution algorithm, and the matrix tuner below stays active. PyTorch cannot warn, because the choice happens inside the foreign library. Inside one process the choice is kept, so repeating in one process shows nothing.</p>
+<p>Fixing one way for all cases gave equal output in all 5,988 network layers over 10 separate starts, and the whole chain (shape, fitting, texture) was equal in 10 of 10 separate runs, largest difference 0.</p>
+<h2>Trägt</h2>
+<ul>
+<li>Found with an md5 fingerprint of every layer output over 14 separate starts: the first layer that differed was a sparse convolution every time.</li>
+<li>Full-chain test after the fix, 10 separate starts, one figure with 3 photos: point positions, fitted shape and colours identical.</li>
+</ul>
+<h2>Trägt nicht</h2>
+<ul>
+<li>Only one GPU model and one driver were tested. Equality between different cards is not claimed.</li>
+<li>The full chain was repeated for one object only.</li>
+<li>What the fixed way costs in speed was not measured separately.</li>
+</ul>
+<h2>Bruchindikator</h2>
+<p>Ten separate starts with the fixed way that differ in any layer, or a spconv version that keeps its tuning result on disk.</p>
+<h2>Ablesung</h2>
+<ol>
+<li>Test repeatability with separate program starts, never inside one process. Three runs are too few: with groups of 7, 2 and 1, three runs look equal often.</li>
+<li>If equal seeds give different output, fingerprint every layer and read the first one that differs.</li>
+<li>With foreign GPU libraries look for automatic tuning by time ("tune", "benchmark", "auto") and pin one choice. For spconv 2.3.6: replace <code>spconv.pytorch.ops.GEMM_CPP</code> by a <code>GemmTunerSimple</code> that knows only one way per number format, before the network is loaded.</li>
+<li>A switch that is named against the problem is not a proof that the problem is gone. Measure after setting it.</li>
+</ol>
+<h2>Quellen</h2>
+<ul>
+<li>spconv, software, version 2.3.6: https://github.com/traveller59/spconv</li>
+<li>Chang et al. 2025, ReconViaGen, arXiv: https://arxiv.org/abs/2510.23306 ; code: https://github.com/GAP-LAB-CUHK-SZ/ReconViaGen</li>
+<li>Xiang et al. 2024, TRELLIS, arXiv: https://arxiv.org/abs/2412.01506</li>
+<li>PyTorch, notes on reproducibility: https://docs.pytorch.org/docs/stable/notes/randomness.html</li>
+<li>Own runs 2026-12-26 and 2026-12-27.</li>
+</ul></div></main>
+<footer><div class="wrap">Erzeugt 2026-12-27 aus Markdown mit tools/general/wiki_html. Quelle bleibt Markdown, diese Seite ist die Lesefassung.</div></footer>
+<script src="../../search.js"></script></body></html>
