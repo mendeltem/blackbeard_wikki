@@ -3,7 +3,7 @@ id: secure-boot-kernel-update-unloads-nvidia-dkms
 typ: risiko
 status: getragen
 thema: knowledge/local_llm_operation
-stand: 2026-10-07
+stand: 2027-01-02
 herkunft: Claude-Code-Sitzung Alita (Ubuntu 24.04, RTX A5000), 2026-10-02 bis 2026-10-07
 verweist_auf: [restart-loop-is-an-alarm-not-a-repair]
 ---
@@ -37,6 +37,16 @@ Distributor signiert, laedt unter Secure Boot). `modprobe` nimmt `updates/` zuer
 Pfade (Zeile `signer`), `modprobe -n -v nvidia` zeigt, welches gewaehlt wird. Abhilfe ohne Neustart:
 `dkms remove nvidia/<version> -k <kernel> && depmod -a && modprobe nvidia`; dauerhaft den
 MOK-Schluessel eintragen, sonst kommt das DKMS-Modul beim naechsten Kernel-Update wieder davor.
+
+**Addendum 2027-01-02 (second way to lose the card, without a new kernel start):** `unattended-upgrades` replaced the
+NVIDIA user library (580.196.07 to 580.196.11, 2027-01-01 06:22) while the old module stayed loaded. From then on
+`nvidia-smi` says `Failed to initialize NVML: Driver/library version mismatch` and new GPU programs cannot start, although
+programs that were already running go on. Nobody is told. Check: `cat /sys/module/nvidia/version` (loaded) against
+`readlink -f /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1` (library). Cure: restart the machine. Before that, check three
+things: which kernel the boot menu takes (`GRUB_DEFAULT` may be pinned to an older one), whether *that* kernel has a module
+with the library's version (`modinfo /lib/modules/<kernel>/updates/dkms/nvidia.ko.zst`), and whether its signer is enrolled
+(`mokutil --list-enrolled`). Here all three fitted (local key enrolled since September). Prevention, not yet done: put the
+nvidia packages on the `Unattended-Upgrade::Package-Blacklist` and update them together with a planned restart.
 
 ## Traegt
 Jede Workstation mit Secure Boot, NVIDIA-DKMS und automatischen Kernel-Updates
